@@ -15,6 +15,7 @@ const state = {
   cpuScore: 0,
   message: "Serve to start",
   keys: new Set(),
+  spinIntent: 0,
 };
 
 const court = {
@@ -49,8 +50,9 @@ const ball = {
   vx: 0,
   vy: 0,
   r: 10,
-  speed: 7.2,
+  speed: 5.8,
   spin: 0,
+  squash: 0,
 };
 
 function resetBall() {
@@ -82,6 +84,7 @@ function serveBall() {
   ball.vy = direction * ball.speed;
   ball.vx = (Math.random() * 2 - 1) * 3;
   ball.spin = (Math.random() * 2 - 1) * 0.2;
+  ball.squash = 0;
   state.serving = false;
   state.message = "Rally!";
   updateHud();
@@ -97,8 +100,11 @@ function handleInput() {
   const up = state.keys.has("ArrowUp") || state.keys.has("KeyW");
   const down = state.keys.has("ArrowDown") || state.keys.has("KeyS");
   const sprint = state.keys.has("ShiftLeft") || state.keys.has("ShiftRight");
+  const spinLeft = state.keys.has("KeyQ");
+  const spinRight = state.keys.has("KeyE");
+  state.spinIntent = spinLeft ? -1 : spinRight ? 1 : 0;
 
-  let speed = paddle.speed * (sprint ? 1.4 : 1);
+  let speed = paddle.speed * (sprint ? 1.3 : 1);
   if (left) player.x -= speed;
   if (right) player.x += speed;
 
@@ -124,7 +130,11 @@ function checkPaddleHit(paddleObj, isPlayer) {
     const offset = (ball.x - px) / (paddle.w / 2);
     ball.vx = offset * 6;
     ball.vy = (isPlayer ? -1 : 1) * (ball.speed + Math.abs(offset) * 1.2);
-    ball.spin = offset * 0.3 + (isPlayer ? player.targetY : 0) * 0.25;
+    ball.spin =
+      offset * 0.3 +
+      (isPlayer ? player.targetY : 0) * 0.25 +
+      (isPlayer ? state.spinIntent * 0.35 : 0);
+    ball.squash = 1;
     if (isPlayer) {
       state.message = "You returned!";
     } else {
@@ -172,9 +182,20 @@ function updateBall() {
   ball.y += ball.vy;
   ball.vx += ball.spin * 0.05;
   ball.vy += ball.spin * 0.02;
+  ball.squash = Math.max(0, ball.squash - 0.08);
 
   if (ball.x < 30 || ball.x > court.w - 30) {
     ball.vx *= -1;
+    ball.squash = 0.6;
+  }
+
+  const netY = court.mid;
+  if (Math.abs(ball.y - netY) < ball.r + 4 && Math.abs(ball.vx) < 12) {
+    ball.vy *= -0.6;
+    ball.vx *= 0.85;
+    ball.squash = 0.8;
+    state.message = "Clipped the net!";
+    updateHud();
   }
 
   checkPaddleHit(player, true);
@@ -200,6 +221,12 @@ function drawCourt() {
   ctx.moveTo(court.w / 2, 50);
   ctx.lineTo(court.w / 2, court.h - 50);
   ctx.stroke();
+
+  ctx.fillStyle = "rgba(255,255,255,0.35)";
+  ctx.fillRect(60, court.mid - 6, court.w - 120, 12);
+  for (let x = 70; x < court.w - 70; x += 26) {
+    ctx.fillRect(x, court.mid - 18, 6, 12);
+  }
 }
 
 function drawPaddle(paddleObj, color) {
@@ -215,7 +242,9 @@ function drawPaddle(paddleObj, color) {
 function drawBall() {
   ctx.fillStyle = "#f4c95d";
   ctx.beginPath();
-  ctx.arc(ball.x, ball.y, ball.r, 0, Math.PI * 2);
+  const squash = 1 - ball.squash * 0.35;
+  const stretch = 1 + ball.squash * 0.35;
+  ctx.ellipse(ball.x, ball.y, ball.r * stretch, ball.r * squash, 0, 0, Math.PI * 2);
   ctx.fill();
 }
 
