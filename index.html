@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Baseline Clash ? Tennis Demo</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <main class="stage">
+      <header class="hud">
+        <div class="brand">
+          <span class="logo">Baseline</span>
+          <span class="tag">Clash</span>
+        </div>
+        <div class="score">
+          <div class="scoreline">
+            <span class="label">YOU</span>
+            <span id="score-player">0</span>
+          </div>
+          <div class="scoreline">
+            <span class="label">CPU</span>
+            <span id="score-cpu">0</span>
+          </div>
+        </div>
+        <div class="status" id="status">Serve to start</div>
+      </header>
+
+      <section class="court-wrap">
+        <canvas id="court" width="980" height="560"></canvas>
+        <div class="overlay" id="overlay">
+          <h1>Baseline Clash</h1>
+          <p>Press <strong>Space</strong> to serve. Use <strong>A/D</strong> or <strong>Å©/Å®</strong> to move, <strong>W/S</strong> or <strong>Å™/Å´</strong> to aim. Hold <strong>Shift</strong> to sprint.</p>
+          <button id="play-btn">Start Match</button>
+        </div>
+      </section>
+
+      <footer class="controls">
+        <div>
+          <span>Move: A/D or Å©/Å®</span>
+          <span>Aim: W/S or Å™/Å´</span>
+          <span>Serve/Hit: Space</span>
+          <span>Sprint: Shift</span>
+        </div>
+        <div class="meta">First to 7 points wins</div>
+      </footer>
+    </main>
+
+    <script src="app.js"></script>
+  </body>
+</html>
